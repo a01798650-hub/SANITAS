@@ -20,7 +20,6 @@
 const char* ssid = "Tec-IoT"; 
 const char* password = "spotless.magnetic.bridge"; 
 
-
 const char* URL_ACEL =
   "http://10.48.65.108/prueba/insertarAceleracion.php";
 
@@ -50,14 +49,15 @@ const float UMBRAL_IMPACTO = 6.0;
 const float UMBRAL_REARME = 4.5;
 const float UMBRAL_CAIDA_LIBRE = 0.5;
 
-const float OFFSET_TEMP = 10.0;
-const float UMBRAL_TEMP = 36.0;
-const float UMBRAL_FIEBRE = 38.4;
+// NUEVOS UMBRALES PARA TEMPERATURA SUPERFICIAL (PIEL)
+const float OFFSET_TEMP = 0.0; 
+const float UMBRAL_HIPOTERMIA = 30.0; 
+const float UMBRAL_FIEBRE = 38.0; 
 
 const unsigned long INTERVALO_ACEL = 15000;
 const unsigned long INTERVALO_BPM = 10000;
 const unsigned long INTERVALO_SPO2 = 12000;
-const unsigned long INTERVALO_TEMP = 30000;
+const unsigned long INTERVALO_TEMP = 30000; // Cámbialo a 5000 para la expo
 
 const unsigned long ENFRIAMIENTO = 30000;
 
@@ -128,7 +128,7 @@ int anomaliasSpO2 = 0;
 
 bool alertaBPMEnviada = false;
 bool alertaSpO2Enviada = false;
-bool alertaTempEnviada = false;
+bool alertaTempEnviada = false; // Hipotermia
 bool alertaFiebreEnviada = false;
 
 bool primerImpacto = false;
@@ -394,22 +394,9 @@ void tareaMPU(void *parameter) {
     aceleracionActual = g;
     tieneAceleracion = true;
 
-        // Esto imprimirá la aceleración cada 1 segundo para no saturar
-    static unsigned long ultimoDebug = 0;
-    if (millis() - ultimoDebug > 1000) {
-      Serial.print("Lectura MPU: ");
-      Serial.print(g);
-      Serial.println(" g");
-      ultimoDebug = millis();
-    }
-
-    // Rearmar impacto
-
     if (g < UMBRAL_REARME) {
       impactoBloqueado = false;
     }
-
-    // Detectar caida libre
 
     if (estadoCaida == 0 && g < UMBRAL_CAIDA_LIBRE) {
 
@@ -429,8 +416,6 @@ void tareaMPU(void *parameter) {
 
       estadoCaida = 0;
     }
-
-    // Detectar impacto
 
     if (g >= UMBRAL_IMPACTO &&
         !impactoBloqueado) {
@@ -681,17 +666,15 @@ void procesarImpacto() {
   Serial.print("EVENTO: ");
   Serial.println(mensaje);
 
-  // Primero guardar aceleracion
-
   bool guardado = guardarAceleracion(evento.valor);
 
   Serial.println(
     guardado ? "IMPACTO REGISTRADO" :
                "ERROR REGISTRANDO IMPACTO"
   );
-  vTaskDelay(pdMS_TO_TICKS(1000));
-  // Intentar alerta aunque falle aceleracion
-
+  
+  vTaskDelay(pdMS_TO_TICKS(1000)); 
+  
   bool alerta = enviarAlerta(
     causa,
     mensaje,
@@ -724,11 +707,11 @@ void procesarImpacto() {
 bool leerTemperatura(float &temp) {
 
   if (xSemaphoreTake(
-    mutexI2C, pdMS_TO_TICKS(5)
+    mutexI2C, pdMS_TO_TICKS(50) 
   ) != pdTRUE) return false;
 
   Wire.beginTransmission(TEMP_ADDR);
-  Wire.write(0x00);
+  Wire.write(0x07); 
 
   if (Wire.endTransmission(false) != 0) {
 
@@ -751,7 +734,7 @@ bool leerTemperatura(float &temp) {
 
   int16_t raw = (int16_t)((msb << 8) | lsb);
 
-  temp = (raw >> 4) * 0.0625;
+  temp = ((raw * 0.02) - 273.15);
 
   return true;
 }
@@ -770,54 +753,59 @@ void actualizarTemperatura() {
   if (!leerTemperatura(temperatura))
     return;
 
-  temperaturaAjustada =
-    temperatura + OFFSET_TEMP;
+  temperaturaAjustada = temperatura + OFFSET_TEMP;
   tieneTemperatura = true;
 
-  tempPendiente = true;
+  // IMPORTANTE: Dejamos marcado que hay un pendiente para guardar en la BD
+  tempPendiente = true; 
 
-  Serial.print("TEMPERATURA AJUSTADA: ");
+  Serial.print("TEMPERATURA PIEL: ");
   Serial.println(temperaturaAjustada, 2);
 
-  // Alertas de temperatura
-
-  if (temperaturaAjustada >= UMBRAL_FIEBRE) {
-
-    if (!alertaFiebreEnviada ||
-        ahora - ultimaAlertaFiebre >= ENFRIAMIENTO) {
-
-      ultimaAlertaFiebre = ahora;
-      alertaFiebreEnviada = true;
-
-      enviarAlerta(
-        "Fiebre",
-        "Temperatura ajustada: " +
-        String(temperaturaAjustada, 1) + " C",
-        5
-      );
-    }
-
-    
+  // ==========================================
+  // FILTRO Y ALERTAS DE TEMPERATURA
+  // ==========================================
+  
+  // Filtro: Si es menor a 25 grados, es el ambiente. No marcamos hipotermia.
+  if (temperaturaAjustada < 25.0) {
+    Serial.println("Temp ambiente detectada (sin contacto). Omitiendo alerta.");
+    alertaTempEnviada = false;
+    alertaFiebreEnviada = false;
+    return; // Salimos de la función, pero el dato ya se guardará en la BD
   }
 
-  if (temperaturaAjustada >= UMBRAL_TEMP) {
-
-    if (!alertaTempEnviada ||
-        ahora - ultimaAlertaTemp >= ENFRIAMIENTO) {
-
+  // Hipotermia (entre 25.0 y 30.0 grados)
+  if (temperaturaAjustada <= UMBRAL_HIPOTERMIA) {
+    if (!alertaTempEnviada || ahora - ultimaAlertaTemp >= ENFRIAMIENTO) {
       ultimaAlertaTemp = ahora;
       alertaTempEnviada = true;
-
+      
       enviarAlerta(
-        "Temperatura",
-        "Temperatura ajustada: " +
-        String(temperaturaAjustada, 1) + " C",
-        3
+        "Hipotermia",
+        "Temperatura baja: " + String(temperaturaAjustada, 1) + " C",
+        4 
       );
     }
-
-  } else {
-
+    alertaFiebreEnviada = false; 
+    
+  } 
+  // Fiebre (38.0 grados o más)
+  else if (temperaturaAjustada >= UMBRAL_FIEBRE) {
+    if (!alertaFiebreEnviada || ahora - ultimaAlertaFiebre >= ENFRIAMIENTO) {
+      ultimaAlertaFiebre = ahora;
+      alertaFiebreEnviada = true;
+      
+      enviarAlerta(
+        "Fiebre",
+        "Temperatura alta: " + String(temperaturaAjustada, 1) + " C",
+        5 
+      );
+    }
+    alertaTempEnviada = false; 
+    
+  } 
+  // Rango normal (30.1 a 37.9)
+  else {
     alertaTempEnviada = false;
     alertaFiebreEnviada = false;
   }
@@ -839,8 +827,6 @@ void calcularVitales() {
     &validBPM
   );
 
-  // Validar cada resultado por separado
-
   bool bpmValido =
     validBPM == 1 &&
     bpm >= 40 &&
@@ -853,8 +839,6 @@ void calcularVitales() {
 
   Serial.println("------------------------------");
 
-  // FRECUENCIA
-
   if (bpmValido) {
 
     bpmActual = bpm;
@@ -864,8 +848,6 @@ void calcularVitales() {
     Serial.print("FRECUENCIA: ");
     Serial.print(bpmActual);
     Serial.println(" BPM");
-
-    // Dos anomalias consecutivas
 
     if (bpmActual < 50 || bpmActual > 120) {
 
@@ -904,8 +886,6 @@ void calcularVitales() {
     anomaliasBPM = 0;
   }
 
-  // OXIMETRIA
-
   if (spo2Valido) {
 
     spo2Actual = spo2;
@@ -915,8 +895,6 @@ void calcularVitales() {
     Serial.print("OXIMETRIA: ");
     Serial.print(spo2Actual);
     Serial.println(" %");
-
-    // Dos anomalias consecutivas
 
     if (spo2Actual < 95) {
 
@@ -1054,8 +1032,6 @@ void enviarVitalesPendientes() {
 
   unsigned long ahora = millis();
 
-  // Frecuencia
-
   if (bpmPendiente && ahora >= siguienteBPM) {
 
     Serial.println("GUARDANDO FRECUENCIA...");
@@ -1076,8 +1052,6 @@ void enviarVitalesPendientes() {
 
     return;
   }
-
-  // Oximetria independiente
 
   if (spo2Pendiente && ahora >= siguienteSpO2) {
 
@@ -1111,7 +1085,7 @@ void enviarPendientes() {
 
   if (tempPendiente && ahora >= siguienteTemp) {
 
-    Serial.println("GUARDANDO TEMPERATURA AJUSTADA...");
+    Serial.println("GUARDANDO TEMPERATURA...");
 
     if (guardarTemperatura(temperaturaAjustada)) {
 
@@ -1202,7 +1176,7 @@ void mostrarPantalla() {
   } else if (pantallaActual == 1) {
 
     display.setCursor(0, 30);
-    display.println("TEMPERATURA");
+    display.println("TEMPERATURA PIEL");
 
     display.setTextSize(2);
     display.setCursor(0, 42);
@@ -1272,7 +1246,7 @@ void imprimirPayload() {
   doc["alarm"] =
     (tieneSpO2 && spo2Actual < 95) ||
     (tieneBPM && (bpmActual < 50 || bpmActual > 120)) ||
-    (tieneTemperatura && temperaturaAjustada >= UMBRAL_TEMP) ||
+    (tieneTemperatura && (temperaturaAjustada >= UMBRAL_FIEBRE || temperaturaAjustada <= UMBRAL_HIPOTERMIA)) ||
     (tieneAceleracion && acel >= UMBRAL_IMPACTO);
 
   serializeJson(doc, Serial);
@@ -1401,7 +1375,7 @@ void loop() {
 
   if (pausaGlobal) return;
 
-  // Temperatura: cada 30 segundos
+  // Temperatura: cada 30 segundos (o lo que tengas en INTERVALO_TEMP)
 
   actualizarTemperatura();
 
