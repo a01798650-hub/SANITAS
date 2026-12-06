@@ -177,7 +177,7 @@ SANITAS utiliza ntfy para enviar notificaciones al cuidador cuando se detectan a
 
 ### Evidencia de notificaciones
 
-![Notificaciones de SANITAS mediante ntfy](ntfysan.png)
+![Notificaciones de SANITAS mediante ntfy](ntfysann.png)
 
 ## Uso del prototipo SANITAS
 
