@@ -175,7 +175,7 @@ Se implementó un dashboard en Grafana para visualizar las mediciones de SANITAS
 
 Se muestra el prototipo físico de SANITAS durante su funcionamiento, integrando los sensores y componentes electrónicos para realizar el monitoreo de las variables fisiológicas y la detección de impactos.
 
-![Prototipo SANITAS en funcionamiento](SanitasUsado)
+![Prototipo SANITAS en funcionamiento](SanitasUsado.jpeg)
 
 ## Estado actual del proyecto
 
