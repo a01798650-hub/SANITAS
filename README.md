@@ -171,11 +171,21 @@ Se implementó un dashboard en Grafana para visualizar las mediciones de SANITAS
 ### Historial y monitoreo
 ![Dashboard SANITAS 3](Grafana3.png)
 
+## Notificaciones mediante ntfy
+
+SANITAS utiliza ntfy para enviar notificaciones al cuidador cuando se detectan anomalías en las mediciones o eventos de impacto. Las alertas se reciben en el dispositivo móvil para facilitar el seguimiento de los eventos detectados.
+
+### Evidencia de notificaciones
+
+![Notificaciones de SANITAS mediante ntfy](ntfysan.png)
+
 ## Uso del prototipo SANITAS
 
 Se muestra el prototipo físico de SANITAS durante su funcionamiento, integrando los sensores y componentes electrónicos para realizar el monitoreo de las variables fisiológicas y la detección de impactos.
 
 ![Prototipo SANITAS en funcionamiento](SanitasUsado.jpeg)
+
+
 
 ## Estado actual del proyecto
 
