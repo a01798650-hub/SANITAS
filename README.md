@@ -138,22 +138,62 @@ Estas variaciones pueden estar relacionadas con el movimiento del dedo, la presi
 
 Se realizaron pruebas con promedios para reducir las fluctuaciones, aunque todavía es necesario mejorar la estabilidad y validar las mediciones.
 
-## Diagrama de conexiones
+## Diseño y montaje del prototipo
 
-Agregar aquí el diagrama general que muestra cómo se conectan los sensores MAX30102, MPU6050 y temperatura al ESP32.
+### Diagrama de conexiones
+![Diagrama de conexiones](evidencias/DiagramaCone.jpeg)
 
-## Próximos pasos
+### Diseño de PCB
+![Diseño de PCB](evidencias/PCB.jpeg)
 
-- Completar la prueba del sensor de temperatura.
-- Integrar los sensores en un mismo programa.
-- Mejorar la estabilidad de las estimaciones de frecuencia cardiaca y SpO₂.
-- Implementar comunicación mediante MQTT.
-- Configurar el almacenamiento de datos.
-- Desarrollar el dashboard de monitoreo.
-- Implementar alertas automáticas.
+### Montaje en protoboard
+![Montaje en protoboard](evidencias/Protoboard.jpeg)
 
-## Estado actual
+## Dashboard de monitoreo - Grafana
 
-El proyecto se encuentra en su segunda etapa de desarrollo. Se han realizado pruebas de adquisición de datos con sensores y se ha verificado la conectividad Wi-Fi del ESP32.
+Se implementó un dashboard en Grafana para visualizar las mediciones obtenidas por los sensores de SANITAS, consultar su comportamiento histórico y monitorear las alertas generadas.
 
-Las siguientes etapas estarán enfocadas en la integración del hardware, la transmisión de información y la visualización remota de las mediciones.
+### Evidencias del dashboard
+
+![Dashboard SANITAS](evidencias/Grafana.png)
+
+![Dashboard SANITAS - Captura 2](evidencias/Grafana2.png)
+
+![Dashboard SANITAS - Captura 3](evidencias/Grafana3.png)
+
+## Estado actual del proyecto
+
+Actualmente, SANITAS cuenta con un prototipo funcional que integra los sensores MAX30102, MPU6050 y MLX90614 con un microcontrolador ESP32.
+
+Se logró implementar la adquisición y procesamiento de mediciones de frecuencia cardiaca, saturación de oxígeno, temperatura superficial y aceleración. Asimismo, se desarrolló un mecanismo de detección de impactos mediante un umbral experimental de 2.0 g de aceleración dinámica.
+
+El sistema cuenta con comunicación Wi-Fi para transmitir las mediciones mediante solicitudes HTTP a un servidor local, donde PHP procesa la información y la almacena en MariaDB.
+
+También se implementó un sistema de alertas mediante ntfy, que permite notificar al cuidador cuando se detectan condiciones fuera de los umbrales establecidos.
+
+Adicionalmente, se integró una pantalla OLED SSD1306 para visualizar las mediciones directamente en el dispositivo y un dashboard en Grafana para consultar el comportamiento histórico de las variables monitoreadas, incluyendo valores mínimos, máximos, promedios e historial de alertas.
+
+### Funcionalidades implementadas
+
+- [x] Adquisición de datos mediante MAX30102, MPU6050 y MLX90614.
+- [x] Procesamiento de frecuencia cardiaca y SpO2.
+- [x] Medición de temperatura superficial.
+- [x] Detección experimental de impactos mediante aceleración dinámica.
+- [x] Comunicación inalámbrica mediante Wi-Fi y HTTP.
+- [x] Almacenamiento de mediciones y alertas en MariaDB.
+- [x] Notificaciones al cuidador mediante ntfy.
+- [x] Visualización local mediante pantalla OLED SSD1306.
+- [x] Monitoreo histórico mediante dashboards de Grafana.
+- [x] Generación de estructuras JSON mediante ArduinoJson.
+
+### Próximas mejoras
+
+- Continuar con pruebas de funcionamiento y calibración de sensores.
+- Evaluar los umbrales de detección de anomalías.
+- Mejorar la confiabilidad de la detección de impactos.
+- Optimizar la autonomía energética del dispositivo.
+- Continuar mejorando la visualización y el monitoreo de datos.
+
+**Estado:** Prototipo funcional en etapa de pruebas y validación.
+
+> **Nota:** SANITAS es un prototipo académico de monitoreo y no constituye un dispositivo médico certificado ni sustituye una evaluación médica.
