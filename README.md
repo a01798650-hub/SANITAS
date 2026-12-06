@@ -141,13 +141,13 @@ Se realizaron pruebas con promedios para reducir las fluctuaciones, aunque todav
 ## Diseño y montaje del prototipo
 
 ### Diagrama de conexiones
-![Diagrama de conexiones](evidencias/DiagramaCone.jpeg)
+![Diagrama de conexiones](evidencias/DiagramaCone.png)
 
 ### Diseño de PCB
-![Diseño de PCB](evidencias/PCB.jpeg)
+![Diseño de PCB](evidencias/PCB.png)
 
 ### Montaje en protoboard
-![Montaje en protoboard](evidencias/Protoboard.jpeg)
+![Montaje en protoboard](evidencias/Protoboard.png)
 
 ## Dashboard de monitoreo - Grafana
 
