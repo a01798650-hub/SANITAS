@@ -171,6 +171,12 @@ Se implementó un dashboard en Grafana para visualizar las mediciones de SANITAS
 ### Historial y monitoreo
 ![Dashboard SANITAS 3](Grafana3.png)
 
+## Uso del prototipo SANITAS
+
+Se muestra el prototipo físico de SANITAS durante su funcionamiento, integrando los sensores y componentes electrónicos para realizar el monitoreo de las variables fisiológicas y la detección de impactos.
+
+![Prototipo SANITAS en funcionamiento](SanitasUsado)
+
 ## Estado actual del proyecto
 
 Actualmente, SANITAS cuenta con un prototipo funcional que integra los sensores MAX30102, MPU6050 y MLX90614 con un microcontrolador ESP32.
