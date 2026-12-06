@@ -158,11 +158,18 @@ Se implementó un dashboard en Grafana para visualizar las mediciones obtenidas 
 
 ### Evidencias del dashboard
 
-![Dashboard SANITAS](evidencias/Grafana.png)
+## Dashboard de monitoreo - Grafana
 
-![Dashboard SANITAS - Captura 2](evidencias/Grafana2.png)
+Se implementó un dashboard en Grafana para visualizar las mediciones de SANITAS, consultar su comportamiento histórico y monitorear las alertas generadas.
 
-![Dashboard SANITAS - Captura 3](evidencias/Grafana3.png)
+### Dashboard general
+![Dashboard SANITAS](Grafana.png)
+
+### Visualización de mediciones
+![Dashboard SANITAS 2](Grafana2.png)
+
+### Historial y monitoreo
+![Dashboard SANITAS 3](Grafana3.png)
 
 ## Estado actual del proyecto
 
