@@ -10,21 +10,26 @@ El objetivo es desarrollar un sistema que permita visualizar estas mediciones de
 
 | Sensor | Función | Estado |
 |---|---|---|
-| MAX30102 | Frecuencia cardiaca y estimación de SpO₂ | Lecturas obtenidas con ESP32 |
-| MPU6050 | Acelerómetro y giroscopio | Lecturas obtenidas con ESP32 |
-| MLX90614 | Temperatura infrarroja | Pendiente de resolver |
-| LM35 | Alternativa para temperatura | Pendiente de prueba |
+| MAX30102 | Frecuencia cardiaca y estimación de SpO₂ | Funcionando |
+| MPU6050 | Acelerómetro y detección de impactos | Funcionando |
+| MLX90614 | Medición infrarroja de temperatura superficial | Funcionando |
+| OLED SSD1306 | Visualización de mediciones y alertas | Funcionando |
 
-## Arquitectura propuesta
 
 El sistema contempla los siguientes componentes:
 
-- **ESP32:** adquisición y procesamiento de datos.
-- **Wi-Fi 802.11 b/g/n:** conexión inalámbrica.
-- **MQTT:** protocolo para transmitir mediciones.
-- **Eclipse Mosquitto:** broker MQTT.
-- **InfluxDB 2.0:** almacenamiento de datos.
-- **Grafana:** visualización mediante un dashboard.
+| Componente | Función |
+|---|---|
+| ESP32 DevKit | Microcontrolador principal del sistema |
+| MAX30102 | Medición de frecuencia cardiaca y SpO₂ |
+| MPU6050 | Medición de aceleración y detección de impactos |
+| MLX90614 | Medición infrarroja de temperatura superficial |
+| OLED SSD1306 | Visualización de mediciones y alertas |
+| Batería LiPo 3.7 V | Alimentación portátil del wearable |
+| TP4056 | Módulo de carga de la batería LiPo |
+| Regulador de voltaje | Adecuación del voltaje para los componentes |
+| Protoboard | Montaje y conexión de los circuitos |
+| Cables Dupont | Conexión eléctrica entre los componentes |
 
 Hasta el momento se ha comprobado la adquisición de datos mediante ESP32 y su conexión Wi-Fi. La integración con MQTT, la base de datos y el dashboard corresponde a etapas posteriores.
 
